@@ -1,0 +1,5 @@
+{
+  "name": "@arena/game-engine",
+  "private": true,
+  "type": "module"
+}

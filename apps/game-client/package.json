@@ -1,0 +1,5 @@
+{
+  "name": "@arena/game-client",
+  "private": true,
+  "type": "module"
+}

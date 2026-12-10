@@ -1,0 +1,814 @@
+# TikTok LIVE Interactive Anime Battle Game
+
+Act as a Senior Game Developer, Full-stack Architect, UI/UX Designer, and Game VFX Artist.
+
+Build a complete, production-ready, real-time interactive battle game designed specifically for TikTok LIVE streaming.
+
+Use the attached reference image as the primary visual and gameplay reference.
+
+Do not build only a UI prototype or a static animation. Build a fully functional game with physics, combat mechanics, character abilities, real-time TikTok LIVE event integration, an administration dashboard, and a local testing environment.
+
+## 1. Project overview
+
+Project name: Anime Live Battle Arena.
+
+The game features two anime-inspired characters fighting automatically inside a rectangular arena.
+
+TikTok LIVE viewers can support either character through comments, likes, and virtual gifts.
+
+Each gift triggers a corresponding character ability, transformation, attack, healing effect, or temporary buff.
+
+The game must continuously run during livestreams, automatically start new rounds, and require minimal streamer intervention.
+
+The initial matchup should be inspired by Luffy vs Goku, with an extensible character system supporting additional fighters.
+
+Use original or properly licensed character assets for commercial deployment. Keep character assets replaceable.
+
+## 2. Technology stack
+
+Use a TypeScript monorepo with pnpm workspaces.
+
+Frontend and game engine:
+- React
+- TypeScript
+- Vite
+- Phaser 3
+- Matter.js physics
+- Zustand
+- Tailwind CSS
+
+Backend:
+- NestJS
+- Socket.IO
+- Redis
+- BullMQ where asynchronous processing is appropriate
+- PostgreSQL
+- Prisma ORM
+
+Infrastructure:
+- Docker Compose
+- Environment-based configuration
+- ESLint and Prettier
+- Vitest
+- Playwright
+
+Suggested project structure:
+
+- apps/game-client
+- apps/admin-dashboard
+- apps/backend
+- packages/shared
+- packages/game-config
+- packages/game-engine
+- assets/characters
+- assets/effects
+- assets/audio
+
+Keep the game engine, TikTok integration, business logic, rendering, and configuration layers separated.
+
+## 3. Visual design
+
+Reproduce the overall visual style and composition of the attached reference image.
+
+The game must be optimized for vertical livestreams:
+
+- Resolution: 1080 × 1920.
+- Aspect ratio: 9:16.
+- Responsive scaling without stretching the arena.
+- Dark navy background.
+- Subtle grid patterns.
+- Neon glowing arena borders.
+- Rounded rectangular battlefield.
+- High-contrast health bars.
+- Bold anime-style typography.
+- Minimal but visually impactful interface.
+- Smooth 60 FPS animations on a suitable streaming computer.
+
+Screen layout:
+
+Top section:
+- Character names.
+- VS indicator.
+- Current transformation.
+- Remaining health.
+- Damage bonus.
+- Round number.
+- Match timer.
+
+Middle section:
+- Physics-based battle arena.
+- Two circular chibi-style characters.
+- Character-specific weapons and abilities.
+- Floating damage numbers.
+- Attack particles.
+- Impact effects.
+- Character aura.
+- Health indicators attached to each fighter.
+
+Bottom section:
+- Gift-to-skill mapping.
+- Instructions for joining a team.
+- Recent gift notifications.
+- Top supporters of each team.
+
+Keep important information away from TikTok's comment overlay and right-side interface controls.
+
+Provide a configurable safe-area system.
+
+## 4. Physics and movement
+
+Implement a real physics-based combat system.
+
+Characters should:
+
+- Move continuously inside the arena.
+- Bounce naturally against walls.
+- Collide with each other.
+- React to attack forces.
+- Receive knockback when hit.
+- Have configurable mass, velocity, friction, and restitution.
+- Automatically approach or avoid enemies based on combat state.
+- Never become permanently stuck in corners.
+- Never escape the arena.
+
+Implement:
+
+- Collision detection.
+- Attack hitboxes.
+- Hurtboxes.
+- Projectile physics.
+- Knockback.
+- Temporary stun.
+- Dash movement.
+- Wall bouncing.
+- Attack cooldowns.
+- Invulnerability windows.
+- Fixed-timestep combat simulation.
+
+Weapons and projectiles must interact with actual hitboxes.
+
+Do not use fake damage animations disconnected from the combat system.
+
+## 5. Character system
+
+Create a data-driven character architecture.
+
+Each character must have:
+
+- Unique ID.
+- Name.
+- Base health.
+- Base damage.
+- Movement speed.
+- Attack speed.
+- Defense.
+- Critical hit chance.
+- Energy.
+- Transformation stages.
+- Passive abilities.
+- Active abilities.
+- Ultimate abilities.
+- Character sprites.
+- Sound effects.
+- Particle effects.
+- Animation configuration.
+
+Implement a finite state machine with the following states:
+
+IDLE, MOVING, ATTACKING, CASTING, DASHING, HIT, STUNNED, TRANSFORMING, RECOVERING, DEAD.
+
+Avoid hardcoding character-specific logic into the main game loop.
+
+New characters and abilities should be configurable without rewriting the core engine.
+
+## 6. Character A: Rubber Pirate
+
+Create a rubber-powered pirate fighter inspired by Luffy.
+
+Visual design:
+- Circular chibi character.
+- Stretchable arms.
+- Cartoon-style facial expressions.
+- White cloud aura during advanced transformations.
+- Dynamic punch animations.
+
+Abilities:
+
+Gum Punch:
+- Extend an arm toward the enemy.
+- Detect collision using an animated hitbox.
+- Deal damage and apply knockback.
+- Retract the arm smoothly.
+
+Gatling:
+- Rapidly launch multiple punches.
+- Each punch has its own hit detection.
+- Display combo counter and damage numbers.
+
+Giant Fist:
+- Create an oversized fist.
+- Perform a heavy slam attack.
+- Generate shockwaves and screen shake.
+
+Rubber Dash:
+- Rapidly move toward the opponent.
+- Deal contact damage.
+
+White Awakening:
+- Activate white cloud aura.
+- Increase movement speed and attack damage.
+- Unlock enhanced abilities.
+
+Ultimate — Skybreaker Fist:
+- Dramatic charge animation.
+- Giant descending fist.
+- Large impact effect.
+- Area damage and strong knockback.
+
+## 7. Character B: Saiyan Warrior
+
+Create an energy-powered martial artist inspired by Goku.
+
+Visual design:
+- Circular chibi character.
+- Spiky hair.
+- Golden transformation aura.
+- Blue energy particles.
+- Dynamic facial expressions.
+
+Abilities:
+
+Energy Blast:
+- Launch an energy projectile.
+- Projectile travels toward the opponent.
+- Explodes on collision.
+
+Rapid Ki Blast:
+- Fire multiple energy projectiles.
+- Each projectile has independent hit detection.
+
+Instant Dash:
+- Rapidly approach the enemy.
+- Leave an afterimage.
+- Execute a melee strike.
+
+Energy Beam:
+- Charge energy.
+- Display a large blue energy beam.
+- Apply damage during the beam's active duration.
+
+Golden Awakening:
+- Activate golden aura.
+- Increase attack damage and movement speed.
+
+Ultimate — Spirit Sphere:
+- Charge a massive energy sphere.
+- Launch it toward the enemy.
+- Create a cinematic explosion and shockwave.
+
+## 8. Combat balancing
+
+Default starting configuration:
+
+- Maximum health: 1,000 HP.
+- Normal attack damage: 5–10 HP.
+- Automatic attack interval: 1–2 seconds.
+- Match duration: 180 seconds.
+- Intermission: 10 seconds.
+- Maximum temporary damage bonus: configurable.
+- Maximum healing: current missing health.
+
+Implement:
+
+- Damage calculation.
+- Defense modifiers.
+- Critical hits.
+- Temporary buffs.
+- Healing.
+- Shields.
+- Cooldowns.
+- Energy accumulation.
+- Transformation bonuses.
+- Diminishing returns for repeated crowd-control effects.
+
+Gift-triggered abilities must be powerful and visually rewarding without making the game completely unbalanced.
+
+All balancing parameters must be editable from configuration or the admin dashboard.
+
+## 9. TikTok LIVE integration
+
+Implement a real-time TikTok LIVE event adapter.
+
+Support the following normalized events:
+
+- Gift received.
+- Gift streak completed.
+- Comment received.
+- Like received.
+- Follow received.
+- Share received.
+- Viewer joined.
+- Connection established.
+- Connection lost.
+
+Prefer officially authorized integration methods where available.
+
+If an unofficial TikTok LIVE connector is used, isolate it behind an adapter interface and clearly document its limitations, reliability risks, and platform-policy considerations.
+
+Never bypass platform authentication or access restrictions.
+
+Create two event providers:
+
+1. TikTokLiveProvider for real livestream integration.
+2. MockLiveProvider for local development and testing.
+
+Normalize incoming events into a common event structure containing:
+
+- eventId
+- eventType
+- userId
+- username
+- avatarUrl
+- giftId
+- giftName
+- diamondCount
+- repeatCount
+- repeatEnd
+- timestamp
+- liveSessionId
+
+Implement:
+
+- Automatic reconnection.
+- Exponential backoff.
+- Event deduplication.
+- Gift streak aggregation.
+- Idempotent event processing.
+- Connection status monitoring.
+- Event validation.
+- Logging.
+- Graceful degradation when TikTok is disconnected.
+
+Do not assume that gift IDs, names, or values are identical across all regions.
+
+Allow gift mappings to be configured using the actual gift catalog available to the streamer.
+
+## 10. Team selection
+
+Viewers can select a team through TikTok comments.
+
+Supported commands:
+
+- !luffy
+- !goku
+- !team1
+- !team2
+- !switch
+
+When a viewer selects a team:
+
+- Store the team assignment.
+- Display a small notification.
+- Update the team member count.
+- Associate subsequent gifts with that team.
+
+Team assignment should persist across rounds during the same livestream.
+
+Implement configurable team-switch cooldowns.
+
+For viewers without a selected team, provide a configurable fallback behavior, such as ignoring combat effects or assigning a team automatically.
+
+Clearly display team-selection instructions.
+
+## 11. Gift-to-ability system
+
+Create a configurable gift mapping engine.
+
+Example mappings:
+
+Rose:
+- Trigger a normal attack.
+
+Finger Heart:
+- Trigger a rapid attack.
+
+Perfume:
+- Restore a small amount of health.
+
+Doughnut:
+- Activate a temporary shield.
+
+Hand Hearts:
+- Trigger a heavy attack.
+
+Galaxy:
+- Trigger a signature special ability.
+
+Lion:
+- Activate an ultimate ability.
+
+TikTok Universe:
+- Activate a cinematic ultimate or enhanced transformation.
+
+These are illustrative mappings, not verified TikTok gift prices or availability.
+
+Each mapping must support:
+
+- giftId
+- giftName
+- characterId
+- abilityId
+- damageMultiplier
+- healingAmount
+- buffDuration
+- cooldown
+- animationPriority
+- maximumStack
+- soundEffect
+- enabled
+
+The same gift can trigger different abilities depending on the viewer's selected team.
+
+For example:
+
+- Rose → Rubber Punch or Energy Blast.
+- Galaxy → Giant Fist or Energy Beam.
+- Lion → Skybreaker Fist or Spirit Sphere.
+
+Support gift streaks without counting the same gift multiple times.
+
+Process concurrent gifts through a controlled ability scheduler.
+
+Do not silently discard valid gifts when the game is busy.
+
+Display the sender's username and corresponding triggered ability.
+
+## 12. Ability scheduling
+
+Implement a priority-based combat action scheduler.
+
+Priority levels:
+
+- Normal attack.
+- Special attack.
+- Heavy attack.
+- Transformation.
+- Ultimate attack.
+
+Rules:
+
+- Prevent conflicting animations.
+- Prevent multiple cinematic ultimates from overlapping.
+- Queue abilities when the character is busy.
+- Support safe animation cancellation.
+- Prevent duplicate execution.
+- Aggregate rapid repeated low-tier attacks when appropriate.
+- Preserve the correct total effect of aggregated gifts.
+- Define explicit behavior for pending abilities when a round ends.
+
+Separate event ingestion from combat execution.
+
+The game must remain responsive during gift bursts.
+
+## 13. Likes, comments, follows and shares
+
+Likes:
+- Accumulate toward a configurable team energy meter.
+- Apply rate limiting.
+- Trigger a small team bonus when a threshold is reached.
+
+Comments:
+- Allow team selection.
+- Support configurable voting commands.
+- Prevent comment spam from overwhelming the game.
+
+Follows:
+- Trigger a welcome animation or minor team buff.
+
+Shares:
+- Trigger a configurable visual effect or team energy bonus.
+
+Ensure viewers who do not purchase gifts can still meaningfully participate.
+
+Do not implement gambling, cash prizes, gift wagering, misleading reward promises, or pressure-based spending mechanics.
+
+## 14. Transformation system
+
+Create a configurable transformation progression.
+
+Each transformation can modify:
+
+- Character appearance.
+- Aura.
+- Attack damage.
+- Movement speed.
+- Available abilities.
+- Sound effects.
+- Particle effects.
+
+Transformations can be triggered by:
+
+- Accumulated team energy.
+- Combat milestones.
+- Specific gifts.
+- Admin controls.
+
+Support temporary and round-long transformations.
+
+Display transformation names and active bonuses in the HUD.
+
+## 15. Visual effects and animation
+
+The game must feel polished and satisfying on a livestream.
+
+Implement:
+
+- Neon glow.
+- Motion trails.
+- Energy charging.
+- Lightning particles.
+- Shockwaves.
+- Impact flashes.
+- Afterimages.
+- Floating damage numbers.
+- Combo counters.
+- Dynamic character expressions.
+- Camera shake.
+- Slow motion during major attacks.
+- Transformation sequences.
+- Victory animations.
+
+Use animation timelines and tweening.
+
+Create reusable effect components.
+
+Use object pooling for frequently spawned projectiles, particles, and damage indicators.
+
+Provide adjustable VFX intensity and reduced-flashing options.
+
+Avoid excessive screen shake and effects that obscure gameplay.
+
+## 16. Round management
+
+Implement the following game lifecycle:
+
+WAITING → COUNTDOWN → FIGHTING → ROUND_END → INTERMISSION → NEXT_ROUND.
+
+A character wins when:
+
+- The opponent reaches zero health.
+- The match timer expires and the character has more remaining health.
+
+Handle draws explicitly.
+
+At the end of each round:
+
+- Display the winner.
+- Show total damage.
+- Show team contribution.
+- Show top supporters.
+- Play a victory animation.
+- Start a new round automatically after the intermission.
+
+Reset temporary combat effects correctly.
+
+Maintain persistent livestream statistics.
+
+## 17. Leaderboard
+
+Implement:
+
+- Top supporters per team.
+- Total gifts per viewer.
+- Total contribution per viewer.
+- Current-round rankings.
+- Livestream-session rankings.
+- Team win count.
+- Total damage statistics.
+
+Display usernames and avatars when available.
+
+Provide an option to hide usernames or avatars.
+
+## 18. Administration dashboard
+
+Build a separate admin dashboard.
+
+Features:
+
+- Connect or disconnect TikTok LIVE.
+- Enter TikTok username.
+- View connection status.
+- Start, pause, resume, and restart game.
+- Select characters.
+- Configure character health and damage.
+- Configure gift-to-ability mappings.
+- Enable or disable specific abilities.
+- Adjust attack cooldowns.
+- Configure match duration.
+- Configure transformations.
+- Adjust audio volume.
+- Adjust visual effects.
+- Reset leaderboard.
+- View event logs.
+- View pending ability queue.
+- Manually trigger abilities.
+- Simulate TikTok events.
+- Configure stream resolution.
+- Save and load game presets.
+
+Protect administrative endpoints with authentication.
+
+Do not expose administrative controls inside the livestream game view.
+
+## 19. OBS and TikTok LIVE Studio integration
+
+Create a dedicated game route:
+
+/game
+
+Create a separate administration route:
+
+/admin
+
+The game route must:
+
+- Run in a browser source.
+- Support 1080 × 1920 resolution.
+- Support fullscreen mode.
+- Hide mouse cursor when inactive.
+- Avoid browser scrollbars.
+- Support optional transparent background.
+- Reconnect automatically to the backend.
+- Continue rendering when the admin dashboard is closed.
+- Restore game state after reconnecting.
+
+Provide clear instructions for capturing the game using OBS and TikTok LIVE Studio, depending on the streamer's available capture features.
+
+## 20. Local simulation mode
+
+The game must be fully playable without a TikTok account or active livestream.
+
+Create a simulation panel with:
+
+- Select viewer.
+- Select team.
+- Select gift.
+- Set gift quantity.
+- Simulate likes.
+- Simulate comments.
+- Simulate follows.
+- Simulate gift streaks.
+- Simulate simultaneous gifts.
+- Simulate connection loss.
+- Simulate duplicate events.
+
+Add keyboard shortcuts for testing every character ability.
+
+Add an automated demo mode with simulated viewers and gifts.
+
+Clearly distinguish simulated events from real livestream events.
+
+## 21. Backend architecture
+
+Create the following NestJS modules:
+
+- AuthModule
+- TikTokLiveModule
+- EventIngestionModule
+- GameSessionModule
+- CombatModule
+- CharacterModule
+- AbilityModule
+- GiftMappingModule
+- TeamModule
+- LeaderboardModule
+- RealtimeModule
+- AdminModule
+- PersistenceModule
+
+Use the backend as the authoritative source of combat outcomes, health, scores, and gift processing.
+
+The frontend should handle rendering, interpolation, visual effects, and animation.
+
+Use Socket.IO to synchronize game state and combat events.
+
+Support state snapshots and incremental updates.
+
+Use Redis for temporary state, event deduplication, and queue coordination where appropriate.
+
+Use PostgreSQL for persistent configuration and livestream statistics.
+
+## 22. Performance and reliability
+
+Target:
+
+- Smooth 60 FPS rendering on a suitable desktop.
+- Low-latency gift processing.
+- Stable memory usage.
+- Continuous operation for extended livestream sessions.
+
+Implement:
+
+- Object pooling.
+- Fixed-timestep simulation.
+- Sprite atlases.
+- Efficient particle rendering.
+- WebSocket reconnection.
+- State recovery.
+- Memory cleanup.
+- Structured logging.
+- Health-check endpoints.
+- Queue monitoring.
+- Graceful shutdown.
+- Input validation.
+- Rate limiting.
+- Secure environment configuration.
+
+Load-test simulated bursts of at least 100 incoming events per second.
+
+Measure and report actual results rather than claiming unverified performance.
+
+## 23. Testing
+
+Implement automated tests covering:
+
+- Damage calculation.
+- Healing limits.
+- Ability cooldowns.
+- Collision detection.
+- Gift mapping.
+- Gift streak processing.
+- Event deduplication.
+- Team assignment.
+- Transformation logic.
+- Round lifecycle.
+- Concurrent gift processing.
+- Ability queue scheduling.
+- WebSocket reconnection.
+- State recovery.
+- Admin configuration validation.
+
+Add end-to-end tests for the complete flow:
+
+Simulated TikTok gift → Backend ingestion → Team resolution → Ability scheduling → Combat execution → Game animation → Health update → Leaderboard update.
+
+## 24. Deliverables
+
+Deliver:
+
+- Complete source code.
+- Working game client.
+- Working backend.
+- Working admin dashboard.
+- Character and ability configuration.
+- Original placeholder visual assets.
+- Replaceable audio assets.
+- Docker Compose configuration.
+- Database migrations.
+- Seed data.
+- .env.example.
+- Automated tests.
+- Local simulation mode.
+- README.
+- Deployment instructions.
+- TikTok LIVE connection instructions.
+- OBS setup instructions.
+- Architecture documentation.
+
+Provide a single-command local startup workflow where practical.
+
+## 25. Implementation instructions
+
+Do not stop after creating a project plan.
+
+First inspect the existing repository, if any.
+
+Then:
+
+1. Define the architecture and shared types.
+2. Scaffold the monorepo.
+3. Implement the core physics and combat engine.
+4. Build the arena and character rendering.
+5. Implement character abilities and VFX.
+6. Implement the backend and WebSocket synchronization.
+7. Implement mock TikTok events.
+8. Implement gift mappings and team selection.
+9. Build the admin dashboard.
+10. Integrate the real TikTok LIVE adapter.
+11. Implement persistence and recovery.
+12. Write and execute automated tests.
+13. Run the application.
+14. Inspect the rendered game using browser screenshots.
+15. Fix visual, gameplay, and integration issues.
+16. Document all setup and deployment steps.
+
+Make reasonable technical decisions autonomously.
+
+Do not leave core functionality as TODOs, pseudocode, or non-functional placeholders.
+
+If real TikTok LIVE access cannot be verified, complete and test the mock provider and clearly document the remaining integration requirements.
+
+Prioritize a genuinely playable, visually polished game over unnecessary architectural complexity.
+
+The final result should feel like a professional TikTok LIVE interactive anime battle game, not a basic programming demonstration.

@@ -1,0 +1,56 @@
+services:
+  arena:
+    build: .
+    init: true
+    ports:
+      - '${ARENA_BIND:-127.0.0.1}:${PORT:-4173}:4173'
+    environment:
+      ADMIN_TOKEN: '${ADMIN_TOKEN:?Set ADMIN_TOKEN in .env to a random 24+ character secret}'
+      DATABASE_URL: 'postgresql://arena:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/arena'
+      REDIS_URL: redis://redis:6379
+      TIKTOK_RELAY_URL: '${TIKTOK_RELAY_URL:-}'
+      TIKTOK_RELAY_TOKEN: '${TIKTOK_RELAY_TOKEN:-}'
+      PUBLIC_ORIGIN: '${PUBLIC_ORIGIN:-}'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4173/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 4s
+      retries: 4
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: arena
+      POSTGRES_DB: arena
+      POSTGRES_PASSWORD: '${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}'
+    volumes:
+      - arena-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U arena -d arena']
+      interval: 5s
+      timeout: 4s
+      retries: 8
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - arena-redis:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 7
+volumes:
+  arena-postgres:
+  arena-redis:
